@@ -8,7 +8,12 @@ from homeassistant.core import HomeAssistant
 from .adcp import AdcpClient
 from .coordinator import SonyAdcpConfigEntry, SonyAdcpCoordinator
 
-PLATFORMS = [Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SonyAdcpConfigEntry) -> bool:

@@ -20,7 +20,14 @@ async def async_setup_entry(
     entry: SonyAdcpConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([LightSourceHours(entry.runtime_data, "light_source_hours")])
+    coordinator = entry.runtime_data
+    async_add_entities(
+        [
+            LightSourceHours(coordinator, "light_source_hours"),
+            ErrorStatus(coordinator, "error"),
+            InputSignal(coordinator, "input_signal"),
+        ]
+    )
 
 
 class LightSourceHours(SonyAdcpEntity, SensorEntity):
@@ -34,3 +41,29 @@ class LightSourceHours(SonyAdcpEntity, SensorEntity):
     @property
     def native_value(self) -> int | None:
         return self.coordinator.data["light_hours"]
+
+
+class ErrorStatus(SonyAdcpEntity, SensorEntity):
+    """`none`, or the active error names joined by commas."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self) -> str | None:
+        errors = self.coordinator.data["errors"]
+        return None if errors is None else ",".join(errors) or "none"
+
+
+class InputSignal(SonyAdcpEntity, SensorEntity):
+    """Input signal, for example `3840x2160/24p`. Only available while on."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data["power_status"] == "on"
+
+    @property
+    def native_value(self) -> str | None:
+        signal = self.coordinator.data["signal"]
+        return signal if isinstance(signal, str) else None

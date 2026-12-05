@@ -31,15 +31,22 @@ All entities belong to one device.
 | Picture mode | select | `cinema_film1`, `cinema_film2`, `ref`, `tv`, `photo`, `game`, `brt_cinema`, `brt_tv`, `user`. |
 | Aspect | select | `normal`, `v_stretch`, `zoom_1_85`, `zoom_2_35`, `squeeze`. |
 | Light source hours | sensor | Diagnostic. Unit: hours. Unknown while the projector is in standby. |
+| Error | sensor | Diagnostic. `none`, or the active error names, for example `err_power,err_fan`. |
+| Problem | binary sensor | Diagnostic. On when the projector reports any error. |
+| Input signal | sensor | Diagnostic. The signal format, for example `3840x2160/24p`. Unavailable unless the projector is fully on. |
+| Cooling | binary sensor | On for `cooling1`, `cooling2`, `saving_cooling1` and `saving_cooling2`. |
 
-The selects are unavailable unless the projector is fully on.
+The selects and the Input signal sensor are unavailable unless the projector is fully on.
+
+The integration does not give an HDR sensor or a color space sensor. The Sony command list has no query for the signal HDR state or the signal color space.
 
 ## How it works
 
 - The integration polls the projector every 30 seconds.
-- Each poll opens one TCP connection to port 53595, sends five queries, and closes the connection.
+- Each poll opens one TCP connection to port 53595, sends seven queries, and closes the connection.
 - A lock makes sure that a set command and a poll do not run at the same time.
 - After a set command, the integration refreshes the data at once.
+- If the projector answers a query with an `err_*` reply, the value is unknown. The other values still work.
 - The integration needs no extra Python packages.
 - The projector must have no ADCP password. The projector must answer `NOKEY` on connect.
 

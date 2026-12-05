@@ -6,6 +6,7 @@ from custom_components.sony_adcp.adcp import (
     AdcpClient,
     AdcpConnectionError,
     AdcpError,
+    active_errors,
     build_command,
     light_source_hours,
     parse_reply,
@@ -35,6 +36,17 @@ def test_parse_reply() -> None:
     assert light_source_hours(None) is None
     with pytest.raises(AdcpError):
         parse_reply(b"garbage")
+
+
+def test_active_errors() -> None:
+    assert active_errors(parse_reply(b'["no_err"]')) == []
+    assert active_errors(parse_reply(b'["err_power","err_fan"]')) == [
+        "err_power",
+        "err_fan",
+    ]
+    assert active_errors("err_temp") == ["err_temp"]
+    assert active_errors(parse_reply(b"err_inactive")) is None
+    assert active_errors({"x": 1}) is None
 
 
 async def test_query(projector: FakeProjector) -> None:

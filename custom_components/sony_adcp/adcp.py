@@ -52,6 +52,19 @@ def light_source_hours(timer: Any) -> int | None:
     return None
 
 
+def active_errors(reply: Any) -> list[str] | None:
+    """Get error names from an `error ?` reply like ["err_power","err_fan"].
+
+    The Sony command list says the reply is a JSON array and `no_err` means none.
+    Return [] for no error and None when the reply is missing or unreadable.
+    """
+    if isinstance(reply, str):
+        reply = [reply]
+    if not isinstance(reply, list) or not all(isinstance(e, str) for e in reply):
+        return None
+    return [e for e in reply if e != "no_err"]
+
+
 class AdcpClient:
     """ADCP client. One connection per call. A lock serializes all calls."""
 
