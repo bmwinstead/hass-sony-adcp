@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sony ADCP projector",
+        "description": "Enter the IP address of the projector. The default ADCP port is 53595.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the projector. Check the host and port. Make sure the projector is on the network."
+    },
+    "abort": {
+      "already_configured": "This projector is already set up."
+    }
+  },
+  "entity": {
+    "switch": {
+      "power": {
+        "name": "Power"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Input",
+        "state": {
+          "hdmi1": "HDMI 1",
+          "hdmi2": "HDMI 2"
+        }
+      },
+      "picture_mode": {
+        "name": "Picture mode",
+        "state": {
+          "cinema_film1": "Cinema Film 1",
+          "cinema_film2": "Cinema Film 2",
+          "ref": "Reference",
+          "tv": "TV",
+          "photo": "Photo",
+          "game": "Game",
+          "brt_cinema": "Bright Cinema",
+          "brt_tv": "Bright TV",
+          "user": "User"
+        }
+      },
+      "aspect": {
+        "name": "Aspect",
+        "state": {
+          "normal": "Normal",
+          "v_stretch": "V Stretch",
+          "zoom_1_85": "Zoom 1.85:1",
+          "zoom_2_35": "Zoom 2.35:1",
+          "squeeze": "Squeeze"
+        }
+      }
+    },
+    "sensor": {
+      "light_source_hours": {
+        "name": "Light source hours"
+      }
+    }
+  }
+}
