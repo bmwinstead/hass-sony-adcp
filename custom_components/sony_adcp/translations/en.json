@@ -59,6 +59,20 @@
     "sensor": {
       "light_source_hours": {
         "name": "Light source hours"
+      },
+      "error": {
+        "name": "Error"
+      },
+      "input_signal": {
+        "name": "Input signal"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      },
+      "cooling": {
+        "name": "Cooling"
       }
     }
   }

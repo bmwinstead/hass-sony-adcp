@@ -41,6 +41,18 @@ async def test_entities_and_select(
     assert hass.states.get(mode).state == "cinema_film1"
     hours = _entity_id(hass, entry, "sensor", "light_source_hours")
     assert hass.states.get(hours).state == "1234"
+    error = _entity_id(hass, entry, "sensor", "error")
+    assert hass.states.get(error).state == "none"
+    signal = _entity_id(hass, entry, "sensor", "input_signal")
+    assert hass.states.get(signal).state == "3840x2160/24p"
+    problem = _entity_id(hass, entry, "binary_sensor", "problem")
+    assert hass.states.get(problem).state == "off"
+    cooling = _entity_id(hass, entry, "binary_sensor", "cooling")
+    assert hass.states.get(cooling).state == "off"
+    registry = er.async_get(hass)
+    for entity_id in (error, signal, problem):
+        assert registry.async_get(entity_id).entity_category == "diagnostic"
+    assert hass.states.get(problem).attributes["device_class"] == "problem"
 
     projector.replies['picture_mode "game"'] = "ok"
     projector.replies["picture_mode ?"] = '"game"'
@@ -64,6 +76,7 @@ async def test_standby(hass: HomeAssistant, projector: FakeProjector) -> None:
             "picture_mode ?": "err_inactive",
             "aspect ?": "err_inactive",
             "timer ?": "err_inactive",
+            "signal ?": "err_inactive",
         }
     )
     entry = await _setup(hass, projector)
@@ -75,6 +88,10 @@ async def test_standby(hass: HomeAssistant, projector: FakeProjector) -> None:
     )
     hours = _entity_id(hass, entry, "sensor", "light_source_hours")
     assert hass.states.get(hours).state == "unknown"
+    signal = _entity_id(hass, entry, "sensor", "input_signal")
+    assert hass.states.get(signal).state == "unavailable"
+    cooling = _entity_id(hass, entry, "binary_sensor", "cooling")
+    assert hass.states.get(cooling).state == "off"
     await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -91,4 +108,56 @@ async def test_refused_set_raises_ha_error(
             {"entity_id": mode, "option": "game"},
             blocking=True,
         )
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        ("cooling1", "on"),
+        ("cooling2", "on"),
+        ("saving_cooling1", "on"),
+        ("saving_cooling2", "on"),
+        ("on", "off"),
+        ("standby", "off"),
+    ],
+)
+async def test_cooling(
+    hass: HomeAssistant, projector: FakeProjector, status: str, expected: str
+) -> None:
+    projector.replies["power_status ?"] = f'"{status}"'
+    entry = await _setup(hass, projector)
+    cooling = _entity_id(hass, entry, "binary_sensor", "cooling")
+    assert hass.states.get(cooling).state == expected
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_errors_reported(hass: HomeAssistant, projector: FakeProjector) -> None:
+    projector.replies["error ?"] = '["err_power","err_fan"]'
+    entry = await _setup(hass, projector)
+    error = _entity_id(hass, entry, "sensor", "error")
+    assert hass.states.get(error).state == "err_power,err_fan"
+    problem = _entity_id(hass, entry, "binary_sensor", "problem")
+    assert hass.states.get(problem).state == "on"
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_optional_query_err_keeps_other_values(
+    hass: HomeAssistant, projector: FakeProjector
+) -> None:
+    projector.replies["error ?"] = "err_cmd"
+    projector.replies["signal ?"] = "err_cmd"
+    entry = await _setup(hass, projector)
+    assert hass.states.get(_entity_id(hass, entry, "sensor", "error")).state == (
+        "unknown"
+    )
+    problem = _entity_id(hass, entry, "binary_sensor", "problem")
+    assert hass.states.get(problem).state == "unknown"
+    signal = _entity_id(hass, entry, "sensor", "input_signal")
+    assert hass.states.get(signal).state == "unknown"
+    assert hass.states.get(_entity_id(hass, entry, "switch", "power")).state == "on"
+    mode = _entity_id(hass, entry, "select", "picture_mode")
+    assert hass.states.get(mode).state == "cinema_film1"
+    hours = _entity_id(hass, entry, "sensor", "light_source_hours")
+    assert hass.states.get(hours).state == "1234"
     await hass.config_entries.async_unload(entry.entry_id)

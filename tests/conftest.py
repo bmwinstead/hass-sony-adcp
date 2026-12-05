@@ -19,6 +19,8 @@ class FakeProjector:
             "picture_mode ?": '"cinema_film1"',
             "aspect ?": '"normal"',
             "timer ?": '[{"light_src": 1234}]',
+            "error ?": '["no_err"]',
+            "signal ?": '"3840x2160/24p"',
         }
         self.received: list[str] = []
         self.port = 0

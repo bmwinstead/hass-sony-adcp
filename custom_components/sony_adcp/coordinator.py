@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .adcp import AdcpClient, AdcpError, light_source_hours
+from .adcp import AdcpClient, AdcpError, active_errors, light_source_hours
 from .const import DOMAIN, QUERIES, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ type SonyAdcpConfigEntry = ConfigEntry[SonyAdcpCoordinator]
 
 
 class SonyAdcpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Poll the projector. Data keys: the query names plus `light_hours`."""
+    """Poll the projector. Data keys: the queries plus `light_hours`, `errors`."""
 
     config_entry: SonyAdcpConfigEntry
 
@@ -41,6 +41,7 @@ class SonyAdcpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except AdcpError as err:
             raise UpdateFailed(str(err)) from err
         data["light_hours"] = light_source_hours(data.pop("timer"))
+        data["errors"] = active_errors(data.pop("error"))
         return data
 
     async def async_set(self, name: str, value: str) -> None:
