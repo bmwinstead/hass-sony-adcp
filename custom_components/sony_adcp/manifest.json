@@ -1,0 +1,12 @@
+{
+  "domain": "sony_adcp",
+  "name": "Sony ADCP Projector",
+  "codeowners": ["@bmwinstead"],
+  "config_flow": true,
+  "documentation": "https://github.com/bmwinstead/hass-sony-adcp",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bmwinstead/hass-sony-adcp/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
