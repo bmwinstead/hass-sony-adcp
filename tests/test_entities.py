@@ -1,6 +1,8 @@
 """Set up the entry against the fake projector and check the entities."""
 
+import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -73,4 +75,20 @@ async def test_standby(hass: HomeAssistant, projector: FakeProjector) -> None:
     )
     hours = _entity_id(hass, entry, "sensor", "light_source_hours")
     assert hass.states.get(hours).state == "unknown"
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_refused_set_raises_ha_error(
+    hass: HomeAssistant, projector: FakeProjector
+) -> None:
+    entry = await _setup(hass, projector)
+    mode = _entity_id(hass, entry, "select", "picture_mode")
+    projector.replies['picture_mode "game"'] = "err_inactive"
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            "select",
+            "select_option",
+            {"entity_id": mode, "option": "game"},
+            blocking=True,
+        )
     await hass.config_entries.async_unload(entry.entry_id)

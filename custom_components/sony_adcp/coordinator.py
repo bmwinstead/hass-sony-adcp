@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .adcp import AdcpClient, AdcpError, light_source_hours
@@ -44,5 +45,8 @@ class SonyAdcpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_set(self, name: str, value: str) -> None:
         """Send a set command, then refresh."""
-        await self.client.set(name, value)
+        try:
+            await self.client.set(name, value)
+        except AdcpError as err:
+            raise HomeAssistantError(str(err)) from err
         await self.async_request_refresh()
